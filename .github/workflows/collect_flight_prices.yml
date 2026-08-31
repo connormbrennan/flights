@@ -1,0 +1,66 @@
+name: Collect daily flight prices
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-flight-price-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Restore rolling Parquet dataset
+        id: restore-fares
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            tasks/airline_pricing/estimate_day_of_week_pricing/output/raw_fares
+            tasks/airline_pricing/estimate_day_of_week_pricing/output/raw_fares_manifest.txt
+          key: flight-fares-${{ github.run_id }}
+          restore-keys: |
+            flight-fares-
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Collect configured routes
+        working-directory: tasks/airline_pricing/estimate_day_of_week_pricing
+        run: make collect
+
+      - name: Save rolling Parquet dataset
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            tasks/airline_pricing/estimate_day_of_week_pricing/output/raw_fares
+            tasks/airline_pricing/estimate_day_of_week_pricing/output/raw_fares_manifest.txt
+          key: flight-fares-${{ github.run_id }}
+
+      - name: Locate today's partition
+        id: today
+        run: echo "partition=tasks/airline_pricing/estimate_day_of_week_pricing/output/raw_fares/year=$(date -u +%Y)/month=$(date -u +%m)/scrape_date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload today's Parquet partition and metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: flight-fares-${{ github.run_id }}
+          path: |
+            ${{ steps.today.outputs.partition }}/fares.parquet
+            ${{ steps.today.outputs.partition }}/fares.parquet_codebook.txt
+            tasks/airline_pricing/estimate_day_of_week_pricing/output/raw_fares_manifest.txt
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,93 @@
+project_name: "flights"
+default_language: "python"
+
+# Put reusable project-level parameters here:
+# sample restrictions
+# calibration targets
+# plotting choices
+# baseline parameter values
+
+airline_pricing:
+  route_sample:
+    # Latest available Domestic Airfare Consumer Report quarter as of 2026-08-31.
+    bts_year: 2025
+    bts_quarter: 4
+    number_of_city_pairs: 400
+    table_1_dataset_id: "4f3n-jbg2"
+    table_1a_dataset_id: "tfrh-tu9e"
+
+  # The first target Monday is chosen on or after this many weeks ahead.
+  # This keeps all seven departure dates between 56 and 62 days away.
+  target_weeks_out: 8
+  currency: "USD"
+  language: "en-US"
+  cabin: "economy"
+  direct_only: true
+  adults: 1
+  hide_separate_and_self_transfer: true
+  exclude_basic_economy: false
+
+  collection:
+    sleep_seconds_between_route_date_queries: 0.3
+    maximum_retries: 3
+    backoff_base_seconds: 5.0
+
+  carrier_categories:
+    legacy:
+      label: "Legacy Carriers"
+      carriers:
+        - "Alaska Airlines"
+        - "American Airlines"
+        - "Delta"
+        - "Hawaiian Airlines"
+        - "United"
+    budget:
+      label: "Budget/LCCs"
+      carriers:
+        - "Allegiant Air"
+        - "Avelo Airlines"
+        - "Breeze Airways"
+        - "Frontier"
+        - "JetBlue"
+        - "Southwest"
+        - "Spirit"
+        - "Sun Country Airlines"
+
+  carrier_aliases:
+    "Alaska Airlines": ["Alaska", "Alaska Airlines"]
+    "Allegiant Air": ["Allegiant", "Allegiant Air"]
+    "American Airlines": ["American", "American Airlines"]
+    "Avelo Airlines": ["Avelo", "Avelo Airlines"]
+    "Breeze Airways": ["Breeze", "Breeze Airways"]
+    "Delta": ["Delta", "Delta Air Lines"]
+    "Frontier": ["Frontier", "Frontier Airlines"]
+    "Hawaiian Airlines": ["Hawaiian", "Hawaiian Airlines"]
+    "JetBlue": ["JetBlue", "JetBlue Airways"]
+    "Southwest": ["Southwest", "Southwest Airlines"]
+    "Spirit": ["Spirit", "Spirit Airlines"]
+    "Sun Country Airlines": ["Sun Country", "Sun Country Airlines"]
+    "United": ["United", "United Airlines"]
+
+  airline_codes:
+    "AS": "Alaska Airlines"
+    "G4": "Allegiant Air"
+    "AA": "American Airlines"
+    "XP": "Avelo Airlines"
+    "MX": "Breeze Airways"
+    "DL": "Delta"
+    "F9": "Frontier"
+    "HA": "Hawaiian Airlines"
+    "B6": "JetBlue"
+    "WN": "Southwest"
+    "NK": "Spirit"
+    "SY": "Sun Country Airlines"
+    "UA": "United"
+
+  analysis:
+    departure_day_order: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    reference_departure_day: "Wed"
+    minimum_departure_days_per_panel: 7
+    cluster_variable: "target_week_id"
+    confidence_level: 0.95
+    figure_dpi: 300
+    figure_style: "whitegrid"
